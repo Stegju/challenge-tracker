@@ -4,9 +4,9 @@ import Testing
 
 @MainActor
 struct LiftingImportTests {
-    func shared(id: UUID = UUID(), date: Date = T.d(2, 10, 7), exercise: String = "Barbell Bench Press",
+    func shared(id: UUID = UUID(), date: Date? = nil, exercise: String = "Barbell Bench Press",
                 equipment: String? = "barbell", sets: [SharedSet]? = nil) -> SharedWorkout {
-        SharedWorkout(id: id, name: "Push", date: date, duration: 3600, exercises: [
+        SharedWorkout(id: id, name: "Push", date: date ?? T.d(2, 10, 7), duration: 3600, exercises: [
             SharedExercise(name: exercise, equipment: equipment, sets: sets ?? [
                 SharedSet(weight: 60, reps: 10, type: .warmup),
                 SharedSet(weight: 90, reps: 5, type: .working),
