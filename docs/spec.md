@@ -144,12 +144,14 @@ All screens: dark pixel-arcade gym look (see design README). Tab bar: Home, Year
 | Long run / long ride | longest outdoor run / ride in Health (indoor flag excluded) | runs / rides |
 | 5K run | fastest 5 km stretch inside any run (distance samples), else a 5 km run scaled | runs |
 | 2K row | a 1.98–2.2 km row, time scaled (Concept2 app → Health) | rows |
-| Bench / push-ups / pull-ups | Motra: best set of the month's chosen exercise (one entry per workout) | Motra sessions with that exercise |
+| Bench / push-ups / pull-ups | Motra or the lifting tracker app: best set of the month's chosen exercise (one entry per workout). Bench counts the flat barbell bench press only | strength sessions with that exercise |
 | HYROX | typed in by hand | every Health workout except strength training and boxing |
 | Murph | typed in by hand | runs, strength (incl. Motra) and HIIT |
 | The cut | typed in by hand (eye test) | none |
 
 Motra share extension: saves text, links and images to the App Group inbox; the app reads the text, then text recognized in images, then the shared web page.
+
+Lifting tracker (Julian's own lifting app, replaces Motra from 2027): writes one `SharedWorkout` JSON file per finished workout to `Workouts/<id>.json` in the shared App Group. On launch and on foreground the app imports files it hasn't seen (ids kept in `YearState.importedLiftingIds`, so a deleted workout stays deleted) and skips files with an unknown `schemaVersion`. Each becomes a workout with source LIFTING plus at most one entry, exactly like a Motra import; a flat barbell bench press under any name ("Barbell Bench Press", "Wide-Grip Barbell Bench Press") counts as "Bench Press". A Health copy of the same session within 15 minutes is dropped. `Core/SharedWorkout.swift` must stay byte-identical with the lifting tracker's copy.
 
 ### Original notes
 
@@ -168,7 +170,7 @@ Stored as Codable JSON files in the App Group container (`year2027.json`, `sandb
 Derived, never stored: scores, totals, plates, momentum, mood.
 
 - `Slot`: month 1–12, type (new | redo), challengeId, catalogue snapshot (JSON), sourceSlot (redo), baseline?, target?, finalResult?, isFinal, lockedAt?
-- `Entry`: slot, date, value (time values in seconds), source (manual | healthkit | motra), workoutRef?
+- `Entry`: slot, date, value (time values in seconds), source (manual | healthkit | motra | concept2 | lifting), workoutRef?
 - `Workout`: date, kind (challenge | other), source, healthKitId?, duration?, notes?
 - `ParsedSet` (v1.1): workout, exercise (normalized), setType (normal | warmup | drop), reps, weightKg? (nil = bodyweight)
 - `MomentumState`: date, m, g (one row per day, so the history can be inspected and tuned)
@@ -195,5 +197,5 @@ Derived, never stored: scores, totals, plates, momentum, mood.
 - [ ] Bodyweight sets: add body weight to e1RM or keep rep-only?
 - [ ] What does Motra's share button send?
 - [ ] Is forfeit (empty at lock = 0) too harsh?
-- [ ] Bench: barbell only, or machine presses too?
+- [x] Bench: barbell only (flat barbell bench press; incline, close-grip, Smith and machine presses don't count).
 - [ ] Stats month bars: does a redo month show its own attempt, or move the improvement onto the original month?

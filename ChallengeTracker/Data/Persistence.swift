@@ -49,6 +49,17 @@ enum Persistence {
     /// Shares from the MotraShare extension land here as .txt files.
     static var inboxURL: URL { directory.appendingPathComponent("Inbox", isDirectory: true) }
 
+    /// The lifting tracker app writes finished workouts here (SharedWorkout JSON, one per file).
+    static var liftingURL: URL { directory.appendingPathComponent(SharedWorkout.folderName, isDirectory: true) }
+
+    /// Lifting tracker workout files. Its temporary files (".<id>.tmp") are left alone.
+    static func liftingFiles() -> [URL] {
+        let fm = FileManager.default
+        let files = (try? fm.contentsOfDirectory(at: liftingURL, includingPropertiesForKeys: nil)) ?? []
+        return files.filter { $0.pathExtension == "json" && !$0.lastPathComponent.hasPrefix(".") }
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+    }
+
     /// Inbox files, oldest first.
     static func inboxFiles() -> [URL] {
         let fm = FileManager.default

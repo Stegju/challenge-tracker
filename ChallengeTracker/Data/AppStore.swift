@@ -271,6 +271,46 @@ final class AppStore {
         }
     }
 
+    /// Lifting tracker files already reported as unreadable or too new, so the log says it once.
+    private var skippedLiftingFiles: Set<String> = []
+
+    /// Imports workouts the lifting tracker wrote to Workouts/ in the App Group that aren't in
+    /// the year yet. Files with an unknown schemaVersion are skipped, never fatal.
+    func importLiftingWorkouts() {
+        let files = Persistence.liftingFiles()
+        guard !files.isEmpty else { return }
+        let imported = Set(real.importedLiftingIds)
+        var names: [String] = []
+        var entries = 0
+        for url in files {
+            guard let data = try? Data(contentsOf: url) else { continue }
+            switch LiftingImport.classify(data, imported: imported) {
+            case .new(let w):
+                var entry: Entry? = nil
+                applyToReal("Imported lifting workout \(w.name)") { s, e in
+                    entry = try YearActions.importLifting(&s, workout: w, engine: e)
+                }
+                if real.importedLiftingIds.contains(w.id.uuidString) {
+                    names.append(w.name)
+                    if entry != nil { entries += 1 }
+                }
+            case .known:
+                break
+            case .unsupportedVersion(let v):
+                if skippedLiftingFiles.insert(url.lastPathComponent).inserted {
+                    AppLog.add("Skipped \(url.lastPathComponent): lifting schema version \(v) is newer than this app")
+                }
+            case .unreadable:
+                if skippedLiftingFiles.insert(url.lastPathComponent).inserted {
+                    AppLog.add("Skipped \(url.lastPathComponent): not a lifting workout")
+                }
+            }
+        }
+        guard !names.isEmpty else { return }
+        let what = names.count == 1 ? names[0] : "\(names.count) lifting workouts"
+        message = "\(what) imported" + (entries > 0 ? ", entry added." : ".")
+    }
+
     private static func readWorkout(_ text: String, calendar: Calendar) -> ParsedWorkout? {
         guard let p = MotraParser.parse(text, calendar: calendar), !p.exercises.isEmpty else { return nil }
         return p
@@ -476,6 +516,7 @@ final class AppStore {
     /// Called when the app becomes active.
     func refresh() {
         tick = Date()
+        importLiftingWorkouts()
         Task { await processInbox() }
         if settings.healthConnected {
             startHealthObserver()
