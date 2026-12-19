@@ -350,11 +350,11 @@ enum YearActions {
         }
     }
 
-    /// Saves a parsed Motra workout: one workout, plus one entry if an exercise counts for its month.
-    /// Returns the entry that was added, if any.
+    /// Saves a parsed Motra (or lifting tracker) workout: one workout, plus one entry if an
+    /// exercise counts for its month. Returns the entry that was added, if any.
     @discardableResult
     static func importParsed(_ state: inout YearState, parsed: ParsedWorkout, fallbackDate: Date,
-                             engine: YearEngine) throws -> Entry? {
+                             engine: YearEngine, source: EntrySource = .motra, externalId: String? = nil) throws -> Entry? {
         let date = parsed.date ?? fallbackDate
         var month: Int? = nil
         if let m = engine.rules.currentMonth(now: date) {
@@ -366,15 +366,26 @@ enum YearActions {
         // month's challenge takes strength sessions (Murph).
         let anyCounts = parsed.exercises.contains { MotraParser.counts($0.name, counted: counted) }
             || (month.map { HealthImport.isSession(activity: "strength training", challenge: engine.resolve($0).challenge, counted: []) } ?? false)
-        let workout = Workout(date: date, kind: anyCounts ? .challenge : .other, source: .motra, title: parsed.name,
-                              durationMinutes: parsed.durationMinutes, notes: nil, exercises: parsed.exercises)
+        let workout = Workout(date: date, kind: anyCounts ? .challenge : .other, source: source, title: parsed.name,
+                              durationMinutes: parsed.durationMinutes, notes: nil, exercises: parsed.exercises,
+                              externalId: externalId)
         var entry: Entry? = nil
         if let m = month, let ch = engine.resolve(m).challenge,
            let sug = MotraParser.suggestedValue(workout: parsed, challenge: ch, counted: counted) {
-            entry = Entry(month: m, date: date, value: sug.value, weightKg: sug.weightKg, reps: sug.reps, source: .motra)
+            entry = Entry(month: m, date: date, value: sug.value, weightKg: sug.weightKg, reps: sug.reps, source: source)
         }
         try importWorkout(&state, workout: workout, entry: entry, engine: engine)
         return entry
+    }
+
+    /// Saves a workout written by the lifting tracker and remembers its id, so it is imported
+    /// once even if it is deleted here later. Returns the entry that was added, if any.
+    @discardableResult
+    static func importLifting(_ state: inout YearState, workout: SharedWorkout, engine: YearEngine) throws -> Entry? {
+        let id = workout.id.uuidString
+        if !state.importedLiftingIds.contains(id) { state.importedLiftingIds.append(id) }
+        return try importParsed(&state, parsed: LiftingImport.parsed(workout), fallbackDate: workout.date,
+                                engine: engine, source: .lifting, externalId: LiftingImport.externalId(workout.id))
     }
 
     /// Saves a Concept2 result (shared from ErgData / the logbook). Returns the entry added, if any.

@@ -75,7 +75,7 @@ enum SlotKind: String, Codable, Sendable {
 }
 
 enum EntrySource: String, Codable, Sendable {
-    case manual, healthkit, motra, concept2
+    case manual, healthkit, motra, concept2, lifting
 
     var label: String { rawValue.uppercased() }
 }
@@ -186,6 +186,9 @@ struct YearState: Codable, Equatable, Sendable {
     var workouts: [Workout] = []
     /// Health workouts that duplicated a Motra import and must not be added again.
     var ignoredHealthKitIds: [String] = []
+    /// Lifting tracker workouts (SharedWorkout ids) already imported, so deleting one here
+    /// doesn't bring it back on the next launch.
+    var importedLiftingIds: [String] = []
 
     /// Twelve empty slots with Murph (or any fixed-month challenge) pre-assigned.
     static func fresh(catalogue: Catalogue) -> YearState {
@@ -215,7 +218,7 @@ struct YearState: Codable, Equatable, Sendable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case schemaVersion, year, slots, entries, workouts, ignoredHealthKitIds
+        case schemaVersion, year, slots, entries, workouts, ignoredHealthKitIds, importedLiftingIds
     }
 
     init(slots: [Slot]) {
@@ -230,6 +233,7 @@ struct YearState: Codable, Equatable, Sendable {
         entries = try c.decodeIfPresent([Entry].self, forKey: .entries) ?? []
         workouts = try c.decodeIfPresent([Workout].self, forKey: .workouts) ?? []
         ignoredHealthKitIds = try c.decodeIfPresent([String].self, forKey: .ignoredHealthKitIds) ?? []
+        importedLiftingIds = try c.decodeIfPresent([String].self, forKey: .importedLiftingIds) ?? []
     }
 }
 
