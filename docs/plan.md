@@ -24,3 +24,4 @@ Notes (23 Nov): steps 0 to 10 landed together at Julian's request, plus a pre-20
 - [ ] HealthKit read-only + suggested entries (needs one more session on the Mac to add the capability).
 - [ ] Motra share extension (logging only). Paste import exists; add a test against a real export.
 - [x] Exercises page + counted exercises (pulled into v1).
+- [x] Lifting tracker import: finished workouts come in with all sets from the shared App Group, best set becomes the entry (merged to `main` 23 Dec 2026). Still to check on the phone.
