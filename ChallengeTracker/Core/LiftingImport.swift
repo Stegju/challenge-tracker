@@ -50,7 +50,7 @@ enum LiftingImport {
     /// Words that make a barbell bench press a different lift for the bench challenge.
     static let benchVariantWords: Set<String> = [
         "incline", "decline", "close", "closegrip", "floor", "board", "pin", "smith", "guillotine",
-        "reverse", "band", "bands", "chain", "chains", "spoto", "paused", "pause", "dumbbell", "machine",
+        "reverse", "band", "bands", "chain", "chains", "spoto", "paused", "pause", "dumbbell", "machine", "ez",
     ]
 
     /// Names as the challenges count them. The bench challenge counts the flat barbell bench

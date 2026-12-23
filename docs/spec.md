@@ -197,5 +197,5 @@ Derived, never stored: scores, totals, plates, momentum, mood.
 - [ ] Bodyweight sets: add body weight to e1RM or keep rep-only?
 - [ ] What does Motra's share button send?
 - [ ] Is forfeit (empty at lock = 0) too harsh?
-- [x] Bench: barbell only (flat barbell bench press; incline, close-grip, Smith and machine presses don't count).
+- [x] Bench: barbell only (flat barbell bench press; incline, close-grip, EZ-bar, Smith and machine presses don't count).
 - [ ] Stats month bars: does a redo month show its own attempt, or move the improvement onto the original month?

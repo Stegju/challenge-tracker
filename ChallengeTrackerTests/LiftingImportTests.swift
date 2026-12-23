@@ -22,7 +22,7 @@ struct LiftingImportTests {
 
     @Test func flatBarbellBenchCountsForTheBenchChallenge() throws {
         let ch = try #require(T.catalogue.challenge(id: "bench-e1rm"))
-        let names = ["Barbell Bench Press", "Wide-Grip Barbell Bench Press", "Bench Press - Powerlifting"]
+        let names = ["Barbell Bench Press", "Barbell Wide-Grip Bench Press", "Wide-Grip Barbell Bench Press", "Bench Press - Powerlifting"]
         for n in names {
             let name = LiftingImport.exerciseName(SharedExercise(name: n, equipment: "barbell", sets: []))
             #expect(MotraParser.counts(name, counted: ch.countedExercises), "\(n)")
@@ -32,6 +32,8 @@ struct LiftingImportTests {
             ("Decline Barbell Bench Press", "barbell"), ("Dumbbell Bench Press", "dumbbell"),
             ("Machine Bench Press", "machine"), ("Smith Machine Bench Press", "machine"),
             ("Barbell Guillotine Bench Press", "barbell"), ("Bench Press with Chains", "barbell"),
+            // The lifting tracker files an EZ bar under "barbell".
+            ("EZ-Bar Bench Press", "barbell"), ("Barbell Close-Grip Bench Press", "barbell"),
         ]
         for (n, eq) in others {
             let name = LiftingImport.exerciseName(SharedExercise(name: n, equipment: eq, sets: []))
